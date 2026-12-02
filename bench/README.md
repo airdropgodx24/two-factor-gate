@@ -42,3 +42,17 @@ this repo; the generated JSON is committed so the bench builds as-is).
 
 Serve `index.html` from any static host. The live deployment is on
 Netlify.
+
+## Auto-refresh
+
+`refresh_bench.py` keeps the live bench current: it regenerates
+`ledger.json` from the agent's paper ledger, compares a hash of
+`ledger.json` + `template.html` against the last deployed state, and
+only rebuilds and redeploys when something changed. It runs every
+3 hours, shortly after the agent's market scan, so new calls appear
+on the bench without a manual rebuild. Run it by hand any time:
+
+```bash
+python3 refresh_bench.py          # deploy only if changed
+python3 refresh_bench.py --force  # rebuild and redeploy regardless
+```
