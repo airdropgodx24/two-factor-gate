@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two-Factor Gate · live demo bench (X Layer)</title>
+<link rel="icon" href="logo.png">
 <style>
   :root {
     color-scheme: dark;
@@ -39,6 +40,9 @@
 
   /* hero */
   .hero { padding-top: 44px; padding-bottom: 10px; }
+  .brand { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+  .brand img { border-radius: 10px; display: block; }
+  .brand h1 { margin: 0; }
   .eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; }
   h1 { font-size: 32px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -.02em; font-weight: 750; }
   .hero-line { font-size: 17px; line-height: 1.55; color: #c9daeb; max-width: 640px; margin: 0 0 22px; }
@@ -125,7 +129,7 @@
 <body>
 <header class="hero">
   <p class="eyebrow">Live demo bench · X Layer</p>
-  <h1>Two-Factor Gate</h1>
+  <div class="brand"><img src="logo.png" alt="Two-Factor Gate logo" width="44" height="44"><h1>Two-Factor Gate</h1></div>
   <p class="hero-line">A prediction agent that only fires when fresh evidence and a mispriced market agree. Its rules are permanent circuits on X Layer.</p>
   <div class="chips">
     <div class="chip"><b id="heroTotal">…</b><span>calls recorded</span></div>
