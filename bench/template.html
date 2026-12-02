@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-Factor Gate · live demo bench (X Layer)</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0c1016;
+    --surface: #121a26;
+    --surface-2: #0e141f;
+    --border: #223146;
+    --text: #e8f0f8;
+    --muted: #a7bccd;
+    --faint: #7e93a9;
+    --accent: #4cc2ff;
+    --accent-dim: rgba(76, 194, 255, .12);
+    --pass: #3fce7c;
+    --fail: #f26d6d;
+    --watch: #e8c15a;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    font-size: 15px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  header, main, footer { max-width: 980px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mono { font-family: var(--mono); word-break: break-all; }
+  code { font-family: var(--mono); background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; font-size: .9em; }
+  .sub { color: var(--muted); font-size: 13.5px; }
+  .err { color: var(--fail); }
+
+  /* hero */
+  .hero { padding-top: 44px; padding-bottom: 10px; }
+  .eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; }
+  h1 { font-size: 32px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -.02em; font-weight: 750; }
+  .hero-line { font-size: 17px; line-height: 1.55; color: #c9daeb; max-width: 640px; margin: 0 0 22px; }
+  .chips { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; }
+  .chip { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 20px; min-width: 132px; }
+  .chip b { display: block; font-family: var(--mono); font-size: 26px; line-height: 1.2; }
+  .chip span { color: var(--muted); font-size: 12.5px; }
+  .hero-note { color: var(--muted); font-size: 13.5px; max-width: 720px; margin: 0; }
+
+  /* collapsible guides */
+  details.guide { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin: 12px 0; overflow: hidden; }
+  details.guide summary { list-style: none; cursor: pointer; padding: 15px 20px; font-weight: 650; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  details.guide summary::-webkit-details-marker { display: none; }
+  details.guide summary::after { content: "+"; color: var(--accent); font-size: 20px; font-weight: 400; line-height: 1; transition: transform .15s ease; }
+  details.guide[open] summary::after { transform: rotate(45deg); }
+  details.guide summary:hover { color: var(--accent); }
+  details.guide summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .guide-body { padding: 2px 20px 14px; border-top: 1px solid var(--border); }
+  .guide-body p { margin: 10px 0; }
+  .guide-body li { margin: 6px 0; }
+  .guide-body ul, .guide-body ol { padding-left: 22px; margin: 10px 0; }
+
+  /* sections */
+  section { margin-top: 46px; }
+  h2 { font-size: 18px; margin: 0 0 8px; font-weight: 700; letter-spacing: -.01em; }
+  section > .sub { margin: 0 0 14px; max-width: 760px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin: 12px 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+
+  /* playground */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pair + .pair { margin-top: 14px; }
+  label { display: block; font-size: 12.5px; color: var(--muted); margin: 0 0 5px; font-weight: 600; }
+  input[type=number] { width: 100%; min-width: 0; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-family: var(--mono); font-size: 16px; }
+  input[type=number]:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  button { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(76, 194, 255, .45); border-radius: 8px; padding: 9px 14px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  button:hover { background: rgba(76, 194, 255, .2); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .55; cursor: default; }
+  .gate-head { font-weight: 650; font-size: 14.5px; }
+  .verdict { font-family: var(--mono); font-size: 22px; font-weight: 800; letter-spacing: .03em; margin-top: 6px; }
+  .pass { color: var(--pass); } .fail { color: var(--fail); } .wait { color: var(--faint); }
+  .receipt { font-family: var(--mono); font-size: 11px; color: var(--faint); white-space: pre-wrap; word-break: break-all; margin-top: 8px; line-height: 1.5; }
+  #fireBanner { font-family: var(--mono); font-size: 32px; font-weight: 800; letter-spacing: .06em; text-align: center; padding: 20px 16px; border-radius: 12px; border: 1px solid var(--border); margin: 16px 0 4px; background: var(--surface); }
+  #fireBanner.fire { color: var(--pass); border-color: rgba(63, 206, 124, .55); background: rgba(63, 206, 124, .08); }
+  #fireBanner.nofire { color: var(--fail); border-color: rgba(242, 109, 109, .5); background: rgba(242, 109, 109, .07); }
+  #fireBanner.wait { color: var(--faint); }
+  #fireReceipt { margin-top: 10px; }
+
+  /* stats + tables */
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 20px; min-width: 140px; flex: 1 1 140px; }
+  .stat b { font-family: var(--mono); font-size: 26px; display: block; line-height: 1.2; }
+  .stat span { color: var(--muted); font-size: 12.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border-bottom: 1px solid #1a2639; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 650; font-size: 12px; }
+  tbody tr:last-child td { border-bottom: none; }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 650; border: 1px solid var(--border); white-space: nowrap; }
+  .tag.fire { color: var(--pass); border-color: rgba(63, 206, 124, .5); }
+  .tag.watch { color: var(--watch); border-color: rgba(232, 193, 90, .45); }
+
+  /* footer */
+  footer { margin-top: 52px; padding-top: 26px; padding-bottom: 44px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13.5px; }
+  footer .addr { font-size: 12px; color: var(--faint); line-height: 1.7; margin: 0 0 18px; }
+  .verify { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; font-size: 12px; line-height: 1.7; color: #c9daeb; }
+
+  @media (max-width: 640px) {
+    header, main, footer { padding-left: 16px; padding-right: 16px; }
+    .hero { padding-top: 30px; }
+    h1 { font-size: 26px; }
+    .hero-line { font-size: 16px; }
+    .chip { flex: 1 1 96px; min-width: 96px; padding: 10px 14px; }
+    .chip b { font-size: 22px; }
+    #fireBanner { font-size: 26px; }
+    .card { padding: 16px; }
+    details.guide summary { padding: 14px 16px; }
+    .guide-body { padding: 2px 16px 12px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow">Live demo bench · X Layer</p>
+  <h1>Two-Factor Gate</h1>
+  <p class="hero-line">A prediction agent that only fires when fresh evidence and a mispriced market agree. Its rules are permanent circuits on X Layer.</p>
+  <div class="chips">
+    <div class="chip"><b id="heroTotal">…</b><span>calls recorded</span></div>
+    <div class="chip"><b id="heroResolved">…</b><span>resolved</span></div>
+    <div class="chip"><b id="heroCorrect">…</b><span>correct</span></div>
+  </div>
+  <p class="hero-note">The prediction agent's fire / no-fire decision, taped out as NAND circuits on X Layer.
+  Every verdict on this page is computed live by <code>processor.eval</code> / <code>CallGate.checkGates</code>
+  via read-only <code>eth_call</code>: no wallet, no gas, nothing to trust but the chain.</p>
+</header>
+<main>
+
+<details class="guide">
+  <summary>New here? How to read this page</summary>
+  <div class="guide-body howto">
+<p>New here? Start with this. This page shows an agent that watches prediction
+markets and only fires a call when three checks all pass at the same time. If
+even one check fails, nothing fires. The checks are called gates, and they run
+on-chain, so anyone can re-run them and get the same answer.</p>
+<p><b>The three gates.</b> A call fires only when all three say yes together:</p>
+<ul>
+<li><b>Evidence gate:</b> how strong the real-world evidence is behind the call.
+It must score at least 70%. On this page you will see that written as 7000 bps.
+Bps just means hundredths of a percent, so 7000 bps is 70%.</li>
+<li><b>Gap gate:</b> how far the market's price is from our own assessed
+probability. The gap must be at least 25 points (2500 bps). A big gap means we
+think the market has it wrong.</li>
+<li><b>Liquidity gate:</b> whether the market is tradeable enough to act on. A
+market nobody trades is not worth a call, however good the evidence looks.</li>
+</ul>
+<p>Two gates out of three is still a no. That is the discipline: fresh evidence
+and a measurable mispricing have to agree before anything fires.</p>
+<p><b>The ledger table in section 3, column by column.</b> Each row is one
+market the agent evaluated. <b>Agent</b> is our assessed probability for the
+side we picked. <b>Market</b> is the price the market itself is quoting, shown
+as % Yes. <b>Gap</b> is the distance between the two, in points. <b>Gate
+inputs</b> are the three numbers fed to the gates, in the order evidence, gap,
+liquidity. <b>Verdict</b> is the badge explained next. <b>Status</b> tells you
+whether the market has resolved: open means it has not, so nobody knows yet
+whether the call was right.</p>
+<p><b>Fired vs watchlist.</b> FIRED means the call passed all three gates and
+the agent took it. Watchlist means the market was evaluated but not fired,
+because at least one gate said no. Watchlist markets stay on the board because
+readings move: evidence can strengthen, or the market price can drift and widen
+the gap, so a market that fails today can pass tomorrow.</p>
+<p><b>One example.</b> On 1 December the Rhine river market scored 80% on
+evidence with a 37-point gap, so all three gates passed and the call fired.
+The next morning the market had caught up and the gap had shrunk to 17 points,
+below the 25-point bar, so the same market would not fire again. Same evidence,
+different price, different answer. That restraint is the whole point, and you
+can try it yourself in the playground below: the buttons load real calls, and
+the gates answer live.</p>
+  </div>
+</details>
+
+<details class="guide">
+  <summary>How a trader uses this</summary>
+  <div class="guide-body howto">
+<p>Say you trade prediction markets and you want to use this agent. Here's the
+whole routine, from opening the page to placing your own prediction.</p>
+<ol>
+<li><b>Wake up, open this page.</b> The scoreboard in section 2 shows every
+call the agent has fired and how each one resolved. There's no hidden record:
+the same numbers sit on X Layer in CallGate, and anyone can read them.</li>
+<li><b>Check today's fired calls.</b> A fired call means all three gates
+passed: strong fresh evidence (at least 70%), the market price at least 25
+points away from the evidence, and enough liquidity to trade. Each call shows
+the market, the direction (Yes or No), our assessed probability next to the
+market price, and the live evidence behind it.</li>
+<li><b>Read the evidence receipt.</b> Every call carries the actual
+measurement (for example a river gauge reading with a timestamp) hashed
+on-chain, so you can check the fact yourself instead of trusting us.</li>
+<li><b>Decide for yourself.</b> The agent publishes calls and grades itself in
+public. It never touches your money and never places a trade for you. If the
+call convinces you, you open the market (today Delphi; more venues later) and
+place your own prediction at the market price.</li>
+<li><b>Watch the watchlist.</b> Markets that nearly fired sit on the watchlist
+with the blocking gate named. When readings move, a watchlist market can fire
+later. The Rhine example: fired on 1 Dec with a 37 point gap, blocked the next
+morning when the gap shrank to 17.</li>
+<li><b>After resolution, check the grade.</b> CallGate records the outcome
+on-chain and the scoreboard updates: total calls, resolved, correct. The
+calibration record is the product's reputation, and nobody can quietly edit
+it.</li>
+</ol>
+<p><b>One honest line:</b> This is a signal and accountability tool, not a
+guarantee. A fired call can still lose; the scoreboard shows the real win
+rate.</p>
+  </div>
+</details>
+
+<section>
+<h2>1 · Live gate playground</h2>
+<p class="sub">Type three numbers. Each comparator circuit answers <code>value &gt;= threshold</code>;
+the fire circuit ANDs the three verdicts. Thresholds are circuit <i>inputs</i>, so editing one re-runs
+the same taped-out circuit: the configurable-gates point, made visible. Values are saturated to
+65535 (16-bit pins), never truncated.</p>
+<div class="grid">
+  <div class="card">
+    <div class="pair">
+      <div><label>Evidence probability (bps)</label><input type="number" id="evVal" value="8000" min="0"></div>
+      <div><label>Evidence threshold</label><input type="number" id="evThr" value="7000" min="0"></div>
+    </div>
+    <div class="pair">
+      <div><label>Mispricing gap (bps)</label><input type="number" id="gapVal" value="3700" min="0"></div>
+      <div><label>Gap threshold</label><input type="number" id="gapThr" value="2500" min="0"></div>
+    </div>
+    <div class="pair">
+      <div><label>Liquidity (raw units)</label><input type="number" id="liqVal" value="5000" min="0"></div>
+      <div><label>Liquidity threshold</label><input type="number" id="liqThr" value="1000" min="0"></div>
+    </div>
+    <p class="sub">Defaults are the Rhine fired call's real inputs (evidence 80%, gap 37 points)
+    with a sample liquidity reading. Drag evidence below 7000 and watch it flip to NO-FIRE.</p>
+    <div class="btn-row">
+      <button id="rhineBtn" type="button">Load Rhine fired call</button>
+      <button id="brightonBtn" type="button">Load Brighton fired call</button>
+      <button id="nodeBtn" type="button">Load Node watchlist call</button>
+    </div>
+  </div>
+  <div>
+    <div class="card"><div class="gate-head">Evidence gate · circuit <span id="evCid">1</span> <span class="sub" id="evInfo"></span></div>
+      <div class="verdict wait" id="evVerdict">…</div><div class="receipt" id="evReceipt"></div></div>
+    <div class="card"><div class="gate-head">Gap gate · circuit <span id="gapCid">2</span> <span class="sub" id="gapInfo"></span></div>
+      <div class="verdict wait" id="gapVerdict">…</div><div class="receipt" id="gapReceipt"></div></div>
+    <div class="card"><div class="gate-head">Liquidity gate · circuit <span id="liqCid">3</span> <span class="sub" id="liqInfo"></span></div>
+      <div class="verdict wait" id="liqVerdict">…</div><div class="receipt" id="liqReceipt"></div></div>
+  </div>
+</div>
+<div id="fireBanner" class="wait">…</div>
+<div class="receipt" id="fireReceipt"></div>
+</section>
+
+<section>
+<h2>2 · CallGate on-chain track record</h2>
+<p class="sub">Live from CallGate <span class="mono" id="cgAddr"></span>. A call can only be recorded if
+the contract itself re-runs the four circuits and gets FIRE. The agent's word is not taken.
+<a id="cgExplorer" href="#" target="_blank" rel="noopener">View on X Layer explorer</a></p>
+<div class="stats">
+  <div class="stat"><b id="stTotal">…</b><span>calls fired (on-chain)</span></div>
+  <div class="stat"><b id="stResolved">…</b><span>resolved</span></div>
+  <div class="stat"><b id="stCorrect">…</b><span>correct</span></div>
+  <div class="stat"><b id="stRate">…</b><span>hit rate (resolved)</span></div>
+</div>
+<div id="callsBox" class="card"><span class="sub">loading recorded calls…</span></div>
+</section>
+
+<section>
+<h2>3 · Paper ledger (off-chain, pre-wiring)</h2>
+<p class="sub">The agent's paper-trading ledger since 2026-12-01 (flat $100 paper stake per fired call).
+Gate inputs below are derived from each entry's stated probability and market price
+(evidence = agent probability for the chosen side, gap = |agent − market|); liquidity is recorded
+as 0 because the Delphi trading page showed $0 liquidity / 0 trades at logging: paper calls fired
+on competition odds only, stated openly. Thresholds: evidence ≥ 7000 bps, gap ≥ 2500 bps (the
+ledger's own two-factor rule). The derived verdicts reproduce the ledger's fired/watchlist
+decisions exactly. These calls are <i>not</i> yet recorded on-chain (see §4).</p>
+<div class="card" style="overflow-x:auto"><table id="ledgerTable">
+<thead><tr><th>Market</th><th>Dir<br><span class="sub">side taken</span></th>
+<th>Agent<br><span class="sub">our probability</span></th><th>Market<br><span class="sub">market price</span></th>
+<th>Gap<br><span class="sub">points apart</span></th>
+<th>Gate inputs (ev / gap / liq)<br><span class="sub">fed to the gates</span></th>
+<th>Verdict<br><span class="sub">fired or watchlist</span></th><th>Status<br><span class="sub">open = unresolved</span></th></tr></thead>
+<tbody></tbody></table></div>
+</section>
+
+<section>
+<h2>4 · Published discipline</h2>
+<div class="stats" id="disciplineBox"></div>
+<p class="sub" id="disciplineNote"></p>
+</section>
+
+</main>
+<footer>
+  <p class="mono addr" id="addrLine">loading contract addresses…</p>
+  <p><b>Verify it yourself</b> (terminal, no trust in this page):</p>
+  <p class="mono verify" id="verifySnippets"></p>
+  <p><b>Trust model, plainly:</b> the contract proves that for the recorded inputs the taped-out
+  circuits said FIRE at the recorded time. It cannot prove the inputs were honest. The evidence
+  itself lives off-chain, anchored by <code>evidenceHash</code> to the published receipt, and
+  outcomes are recorded by the owner and checkable against each venue's public resolution.
+  What it removes: silent editing of history, cherry-picked records, and verdicts that never
+  passed the gates.</p>
+</footer>
+
+<script>
+"use strict";
+// ---------- constants (filled after tape-out + CallGate deploy) ----------
+var RPC = "https://rpc.xlayer.tech";
+var PROCESSOR = "0x9515C120004Bd435361F9e179247656EF3c19f8E";
+var CALLGATE = "0x608dc135886d3600373a79a3dc512d1b62ff66cf";
+var EXPLORER = "https://www.oklink.com/x-layer";
+var CIRCUITS = { evidence: 1, gap: 2, liquidity: 3, fire: 4 };
+var LEDGER = /*__LEDGER_JSON__*/null;
+
+// ---------- tiny ABI encoder (hand-written, no dependencies) ----------
+function strip0x(h) { return h.indexOf("0x") === 0 ? h.slice(2) : h; }
+function u256(n) { var s = BigInt(n).toString(16); while (s.length < 64) s = "0" + s; return s; }
+function pad32(hexData) { var rem = hexData.length % 64; return rem === 0 ? hexData : hexData + "0".repeat(64 - rem); }
+var SEL = {
+  evalFn: "934d06ea", circuitInfo: "084d60f1", nextId: "61b8ce8c",
+  cgStats: "d80528ae", cgCallCount: "4b28f9a2", cgGetCall: "3a320581",
+  cgCheckGates: "596c4d1e", cgOwner: "8da5cb5b", cgProcessor: "ce1b1d43",
+  cgEvidence: "553022ca", cgGap: "f51a9ab7", cgLiquidity: "17ee0018", cgFire: "82035ae4"
+};
+function buildEval(circuitId, inputHexNo0x) {
+  return "0x" + SEL.evalFn + u256(circuitId) + u256(64) + u256(inputHexNo0x.length / 2) + pad32(inputHexNo0x);
+}
+function buildCircuitInfo(id) { return "0x" + SEL.circuitInfo + u256(id); }
+function buildCheckGates(e, g, l, et, gt, lt) {
+  return "0x" + SEL.cgCheckGates + u256(e) + u256(g) + u256(l) + u256(et) + u256(gt) + u256(lt);
+}
+function buildGetCall(id) { return "0x" + SEL.cgGetCall + u256(id); }
+function sat16(v) { v = Math.floor(Number(v) || 0); if (v < 0) v = 0; return v > 65535 ? 65535 : v; }
+function evalInputHex(value, threshold) { // 4 bytes little-endian of value | threshold<<16
+  var word = (sat16(value) | (sat16(threshold) << 16)) >>> 0, out = "";
+  for (var i = 0; i < 4; i++) out += ((word >> (8 * i)) & 255).toString(16).padStart(2, "0");
+  return out;
+}
+function fireInputHex(e, g, l) { return ((e ? 1 : 0) | (g ? 2 : 0) | (l ? 4 : 0)).toString(16).padStart(2, "0"); }
+
+// ---------- decoders ----------
+function wordAt(hex, i) { return strip0x(hex).slice(i * 64, i * 64 + 64); }
+function toBig(w) { return BigInt("0x" + (w || "0")); }
+function evalOutByte(hex) {
+  var len = Number(toBig(wordAt(hex, 1)));
+  return len === 0 ? -1 : parseInt(strip0x(hex).slice(128, 130), 16);
+}
+
+// ---------- JSON-RPC ----------
+var rpcId = 0;
+async function ethCall(to, data) {
+  var res = await fetch(RPC, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: ++rpcId, method: "eth_call", params: [{ to: to, data: data }, "latest"] })
+  });
+  var j = await res.json();
+  if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+  return j.result;
+}
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+// ---------- playground ----------
+var runSeq = 0;
+async function runGates() {
+  var seq = ++runSeq;
+  var evV = $("evVal").value, evT = $("evThr").value;
+  var gapV = $("gapVal").value, gapT = $("gapThr").value;
+  var liqV = $("liqVal").value, liqT = $("liqThr").value;
+  var gates = [
+    { cid: CIRCUITS.evidence, v: evV, t: evT, verdictEl: "evVerdict", receiptEl: "evReceipt", label: "evidence" },
+    { cid: CIRCUITS.gap, v: gapV, t: gapT, verdictEl: "gapVerdict", receiptEl: "gapReceipt", label: "gap" },
+    { cid: CIRCUITS.liquidity, v: liqV, t: liqT, verdictEl: "liqVerdict", receiptEl: "liqReceipt", label: "liquidity" }
+  ];
+  gates.forEach(function (g) { $(g.verdictEl).textContent = "…"; $(g.verdictEl).className = "verdict wait"; });
+  $("fireBanner").textContent = "…"; $("fireBanner").className = "wait";
+  try {
+    var bits = [];
+    for (var i = 0; i < gates.length; i++) {
+      var g = gates[i], input = evalInputHex(g.v, g.t);
+      var out = await ethCall(PROCESSOR, buildEval(g.cid, input));
+      if (seq !== runSeq) return; // superseded by a newer edit
+      var bit = evalOutByte(out) & 1;
+      bits.push(bit === 1);
+      $(g.verdictEl).textContent = bit === 1 ? "PASS" : "FAIL";
+      $(g.verdictEl).className = "verdict " + (bit === 1 ? "pass" : "fail");
+      $(g.receiptEl).textContent =
+        "sent: value=" + sat16(g.v) + " threshold=" + sat16(g.t) + " packed=0x" + input +
+        "\nraw eval output: " + out +
+        "\ncast call " + PROCESSOR + " 'eval(uint256,bytes)(bytes)' " + g.cid + " 0x" + input + " --rpc-url " + RPC;
+    }
+    var fInput = fireInputHex(bits[0], bits[1], bits[2]);
+    var fOut = await ethCall(PROCESSOR, buildEval(CIRCUITS.fire, fInput));
+    if (seq !== runSeq) return;
+    var fire = (evalOutByte(fOut) & 1) === 1;
+    $("fireBanner").textContent = fire ? "FIRE" : "NO-FIRE";
+    $("fireBanner").className = fire ? "fire" : "nofire";
+    // cross-check with CallGate.checkGates (same four circuits, one call)
+    var cg = await ethCall(CALLGATE, buildCheckGates(sat16(evV), sat16(gapV), sat16(liqV), sat16(evT), sat16(gapT), sat16(liqT)));
+    if (seq !== runSeq) return;
+    var cgBits = [0, 1, 2, 3].map(function (k) { return toBig(wordAt(cg, k)) === 1n ? "1" : "0"; }).join(",");
+    $("fireReceipt").textContent =
+      "fire circuit " + CIRCUITS.fire + " input=0x" + fInput + " (bits: evidence,gap,liquidity) raw output: " + fOut +
+      "\nCallGate.checkGates cross-check (e,g,l,fire) = (" + cgBits + ")" +
+      "\ncast call " + CALLGATE + " 'checkGates(uint16,uint16,uint16,uint16,uint16,uint16)(bool,bool,bool,bool)' " +
+      [sat16(evV), sat16(gapV), sat16(liqV), sat16(evT), sat16(gapT), sat16(liqT)].join(" ") + " --rpc-url " + RPC;
+  } catch (e) {
+    if (seq !== runSeq) return;
+    $("fireBanner").textContent = "CHAIN READ FAILED: retrying on next edit";
+    $("fireBanner").className = "wait";
+    $("fireReceipt").innerHTML = '<span class="err">' + esc(e.message || e) + "</span>";
+  }
+}
+var debounce = null;
+["evVal", "evThr", "gapVal", "gapThr", "liqVal", "liqThr"].forEach(function (id) {
+  $(id).addEventListener("input", function () { clearTimeout(debounce); debounce = setTimeout(runGates, 300); });
+});
+function loadInputs(ev, gap, liq) { $("evVal").value = ev; $("gapVal").value = gap; $("liqVal").value = liq; runGates(); }
+$("rhineBtn").addEventListener("click", function () { loadInputs(8000, 3700, 5000); });
+$("brightonBtn").addEventListener("click", function () { loadInputs(8000, 2600, 5000); });
+$("nodeBtn").addEventListener("click", function () { loadInputs(9900, 2200, 5000); });
+
+// ---------- circuit info + addresses ----------
+async function loadCircuitInfo() {
+  var names = [["evInfo", CIRCUITS.evidence], ["gapInfo", CIRCUITS.gap], ["liqInfo", CIRCUITS.liquidity]];
+  for (var i = 0; i < names.length; i++) {
+    try {
+      var r = await ethCall(PROCESSOR, buildCircuitInfo(names[i][1]));
+      var w = [0, 1, 2, 3].map(function (k) { return Number(toBig(wordAt(r, k))); });
+      $(names[i][0]).textContent = "· nIn=" + w[0] + " nOut=" + w[1] + " gates=" + w[3];
+    } catch (e) { $(names[i][0]).textContent = "· read failed"; }
+  }
+}
+
+// ---------- CallGate scoreboard ----------
+function fmtTs(sec) { return sec === 0 ? "-" : new Date(sec * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC"; }
+async function loadScoreboard() {
+  try {
+    var st = await ethCall(CALLGATE, "0x" + SEL.cgStats);
+    var total = Number(toBig(wordAt(st, 0))), resolved = Number(toBig(wordAt(st, 1))), correct = Number(toBig(wordAt(st, 2)));
+    $("stTotal").textContent = total; $("stResolved").textContent = resolved; $("stCorrect").textContent = correct;
+    $("heroTotal").textContent = total; $("heroResolved").textContent = resolved; $("heroCorrect").textContent = correct;
+    $("stRate").textContent = resolved > 0 ? Math.round(1000 * correct / resolved) / 10 + "%" : "-";
+    if (total === 0) {
+      $("callsBox").innerHTML = '<span class="sub">No calls recorded on-chain yet. The paper-ledger calls in §3 ' +
+        'pre-date the wiring; recording is owner-signed (see operator options in the repo). ' +
+        'The gates above are live and verifiable today.</span>';
+      return;
+    }
+    var show = Math.min(total, 25), rows = "";
+    for (var id = total - 1; id >= total - show; id--) {
+      var c = await ethCall(CALLGATE, buildGetCall(id));
+      var firedAt = Number(toBig(wordAt(c, 2))), resolvedAt = Number(toBig(wordAt(c, 3)));
+      var ev = Number(toBig(wordAt(c, 4))), gap = Number(toBig(wordAt(c, 5))), liq = Number(toBig(wordAt(c, 6)));
+      var evT = Number(toBig(wordAt(c, 7))), gapT = Number(toBig(wordAt(c, 8))), liqT = Number(toBig(wordAt(c, 9)));
+      var dir = Number(toBig(wordAt(c, 10))), isRes = toBig(wordAt(c, 11)) === 1n, resYes = toBig(wordAt(c, 12)) === 1n;
+      var outcome = !isRes ? "open" : (((dir === 1) === resYes) ? "correct" : "wrong");
+      rows += "<tr><td>#" + id + "</td><td>" + (dir === 1 ? "YES" : "NO") + "</td>" +
+        "<td>" + ev + "/" + gap + "/" + liq + "</td><td>" + evT + "/" + gapT + "/" + liqT + "</td>" +
+        "<td>" + fmtTs(firedAt) + "</td><td>" + outcome + (isRes ? " (" + fmtTs(resolvedAt) + ")" : "") + "</td>" +
+        '<td><button type="button" data-reverify="' + [ev, gap, liq, evT, gapT, liqT].join(",") + '">re-verify gates</button> <span class="sub"></span></td></tr>';
+    }
+    $("callsBox").innerHTML = '<div style="overflow-x:auto"><table><thead><tr><th>Call</th><th>Dir</th>' +
+      "<th>Inputs ev/gap/liq</th><th>Thresholds</th><th>Fired at</th><th>Outcome</th><th>Live re-check</th></tr></thead>" +
+      "<tbody>" + rows + "</tbody></table></div>" +
+      (total > show ? '<p class="sub">Showing newest ' + show + " of " + total + " calls.</p>" : "");
+    document.querySelectorAll("[data-reverify]").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        var a = btn.getAttribute("data-reverify").split(",").map(Number);
+        btn.disabled = true;
+        try {
+          var r = await ethCall(CALLGATE, buildCheckGates(a[0], a[1], a[2], a[3], a[4], a[5]));
+          var bits = [0, 1, 2, 3].map(function (k) { return toBig(wordAt(r, k)) === 1n ? "1" : "0"; }).join(",");
+          btn.nextElementSibling.textContent = "checkGates now = (" + bits + ")";
+        } catch (e) { btn.nextElementSibling.textContent = "read failed"; }
+        btn.disabled = false;
+      });
+    });
+  } catch (e) {
+    $("callsBox").innerHTML = '<span class="err">chain read failed: ' + esc(e.message || e) + "</span>";
+  }
+}
+
+// ---------- paper ledger + discipline (embedded JSON) ----------
+function loadLedger() {
+  if (!LEDGER) { $("ledgerTable").querySelector("tbody").innerHTML = '<tr><td colspan="8">ledger data missing</td></tr>'; return; }
+  var rows = LEDGER.entries.map(function (e) {
+    var gi = e.gateInputs;
+    return "<tr><td>" + esc(e.question) + (e.marketUrl ? ' <a href="' + e.marketUrl + '" target="_blank" rel="noopener">market</a>' : "") +
+      "<br><span class='sub'>" + esc(e.title) + "</span></td>" +
+      "<td>" + e.direction + "</td><td>" + e.agentProbabilityPct + "%</td><td>" + e.marketYesPct + "% Yes</td>" +
+      "<td>" + e.gapPoints + " pts</td>" +
+      "<td>" + gi.evidenceBps + " / " + gi.gapBps + " / " + gi.liquidity + "</td>" +
+      '<td><span class="tag ' + (e.fired ? "fire" : "watch") + '">' + (e.fired ? "FIRED" : "watchlist") + "</span></td>" +
+      "<td>" + esc(e.status) + "</td></tr>";
+  }).join("");
+  $("ledgerTable").querySelector("tbody").innerHTML = rows;
+  var d = LEDGER.discipline;
+  $("disciplineBox").innerHTML =
+    '<div class="stat"><b>' + d.marketsOnBoardPerScan + '</b><span>open markets on the board per scan</span></div>' +
+    '<div class="stat"><b>' + d.ledgerEntries + '</b><span>markets evaluated into the ledger</span></div>' +
+    '<div class="stat"><b>' + d.fired + '</b><span>calls fired (paper)</span></div>' +
+    '<div class="stat"><b>' + d.watchlist + '</b><span>held on watchlist (one factor only)</span></div>';
+  $("disciplineNote").textContent = "Board count source: " + d.marketsOnBoardSource +
+    ". Restraint is the feature: a call fires only when fresh primary-source evidence AND a measurable mispricing agree.";
+}
+
+// ---------- init ----------
+$("addrLine").innerHTML = "processor " + PROCESSOR + "<br>CallGate " + CALLGATE +
+  "<br>circuits: evidence=1 gap=2 liquidity=3 fire=4 · chain 196 (X Layer)";
+$("cgAddr").textContent = CALLGATE;
+$("cgExplorer").href = EXPLORER + "/address/" + CALLGATE;
+$("verifySnippets").innerHTML =
+  "cast call " + PROCESSOR + " 'circuitInfo(uint256)(uint32,uint32,uint32,uint32)' 1 --rpc-url " + RPC + "<br>" +
+  "cast call " + CALLGATE + " 'stats()(uint256,uint256,uint256)' --rpc-url " + RPC + "<br>" +
+  "cast call " + CALLGATE + " 'checkGates(uint16,uint16,uint16,uint16,uint16,uint16)(bool,bool,bool,bool)' 8000 3700 5000 7000 2500 1000 --rpc-url " + RPC;
+loadCircuitInfo();
+runGates();
+loadScoreboard();
+loadLedger();
+</script>
+</body>
+</html>

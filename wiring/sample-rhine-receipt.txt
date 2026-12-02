@@ -1,0 +1,8 @@
+Two-Factor Prediction Agent — evidence receipt
+Market: Will the Rhine water level at Kaub (WSV Pegelonline, W) be above 115 cm at 12:00 UTC on Dec 3, 2026?
+Delphi market: https://delphi.fyi/market/343ffcc3-98e7-43d3-b872-3bf4e40ab379
+Call: NO (at or below 115 cm). Agent probability (Yes/Above): 20% (No 80%). Market price at logging: 57% Yes. Gap: 37 points.
+Evidence: PEGELONLINE W 125 cm at 01.12.2026 09:45 CET; series 168 cm (29 Nov 00:30 CET) to 150 cm (30 Nov 00:00) to 133 cm (1 Dec 00:00) to 125 cm (1 Dec 09:45), about 17 cm/day fall, 10 cm above the line with about 51 hours to the market moment.
+Sources: https://pegelonline.wsv.de/gast/stammdaten?pegelnr=25700100 and https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/measurements.json (checked 1 Dec 2026).
+Kill condition: Kaub rises back above 130 cm by 2 Dec 12:00 UTC, or fall slows below 5 cm/day on new rain.
+Logged: 2026-12-01 10:01 WAT (paper ledger, flat $100 paper stake, entry price 0.43).

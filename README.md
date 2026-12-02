@@ -88,6 +88,8 @@ On 2026-12-02 we ran `checkGates` (read-only `eth_call`) against the agent's rea
 
 Thresholds are per-call inputs to `CallGate`, so the same circuits enforce whatever rule the operator publishes. The circuits judge the numbers; the numbers and their evidence receipts are published off-chain and anchored by hash in every recorded call.
 
+You can run the same checks yourself on the live demo bench: https://two-factor-gate-bench.netlify.app (source in `bench/`).
+
 ## Trust model, stated plainly
 
 - The contracts prove: *for the recorded inputs, the taped-out circuits said FIRE, at the recorded time.* Anyone can re-run `eval` on the recorded inputs and check.
@@ -103,6 +105,13 @@ circuits/    Netlist JSONs for the four circuits, the Python generator
              is the superseded constant-threshold design, kept for reference.
 callgate/    CallGate.sol (dependency-free, solc 0.8.24) and its Foundry
              test suite (9 tests against a mock processor).
+bench/       The live demo bench (see bench/README.md): a static page
+             where anyone can type three numbers and watch the circuits
+             answer live, plus the CallGate scoreboard and paper ledger.
+wiring/      Agent-to-CallGate wiring: record_call.py builds and
+             simulates recordCall payloads for fired calls (recording
+             stays owner-signed), the operator-options note, and the
+             Rhine sample payload/receipt/simulation proof.
 docs/        Design documents: CallGate design, demo bench spec,
              competition research, tape-out prep notes.
 tools/       The user-signed tape-out pages (single-file HTML, hand-written
@@ -134,12 +143,13 @@ Done and live:
 
 - Processor created, 340 transistors minted, all four circuits taped out and verified on X Layer mainnet.
 - `CallGate` deployed and wired to circuits 1 to 4; `checkGates` verified against real market readings.
+- **Demo bench live** at https://two-factor-gate-bench.netlify.app (source in `bench/`): gate playground, CallGate scoreboard, paper ledger, trader walkthrough.
+- **Agent wiring live** (source in `wiring/`): `record_call.py` builds and simulates `recordCall` payloads; recording stays operator-signed via a signing page (see `wiring/OPERATOR-OPTIONS.md`).
+- **First call recorded on-chain** (2026-12-02): the Rhine NO call, evidence 8000 bps, gap 3700 bps, tx `0xf094de56d59b224854a60a6713c38718808653fa0b23d34205b55a305da2f6bd`. `stats()` now reads 1 recorded / 0 resolved / 0 correct.
 
 In progress:
 
-- **Demo bench**: a static page where anyone can type three numbers and watch the circuits answer live (spec in `docs/demo-bench-spec.md`).
-- **Agent wiring**: the evidence agent prepares `recordCall` payloads for its fired calls; recording stays operator-signed.
-- **Calibration scoreboard**: `stats()` rendered as a public dashboard with evidence receipts per call, scanned-vs-fired discipline counts, and a novelty check so the agent never fires on stale evidence.
+- **Calibration scoreboard**: `stats()` is rendered live on the bench; still to add are per-call evidence-receipt pages, scanned-vs-fired discipline counts, and a novelty check so the agent never fires on stale evidence.
 
 ## Credits
 

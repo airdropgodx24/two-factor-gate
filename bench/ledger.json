@@ -1,0 +1,214 @@
+{
+  "generatedFrom": "paper-ledger.md (Two-Factor Prediction Agent, started 2026-12-01)",
+  "thresholds": {
+    "evidence": 7000,
+    "gap": 2500,
+    "liquidity": 0
+  },
+  "thresholdNote": "Ledger rules: evidence-implied probability 70%+ while market trades at 45% or below (or mirror image) => evidence >= 7000 bps, gap >= 2500 bps. Liquidity is recorded as 0 for every entry: the Delphi trading page showed $0 liquidity / 0 trades at logging, so paper calls fired on competition odds only. A real-money deployment must set a non-zero liquidity floor.",
+  "discipline": {
+    "marketsOnBoardPerScan": 50,
+    "marketsOnBoardSource": "competition.delphi.fyi board, 50 open markets listed (market scan log 2026-12-01 23:10 WAT)",
+    "ledgerEntries": 7,
+    "fired": 2,
+    "watchlist": 5
+  },
+  "entries": [
+    {
+      "title": "2026-12-01 10:01 WAT \u2014 Node.js v26.14.0 or later by 11 Dec 2026",
+      "question": "Will nodejs.org/dist/index.json list Node.js v26.14.0 or later with a release date on or before Dec 11, 2026?",
+      "marketUuid": "78d72388-bae0-45f1-b394-6e72e1467e0a",
+      "marketUrl": "https://delphi.fyi/market/78d72388-bae0-45f1-b394-6e72e1467e0a",
+      "direction": "YES",
+      "agentProbabilityPct": 99,
+      "marketYesPct": 77,
+      "gapPoints": 22,
+      "factorA": "Yes \u2014 landed release in the resolution source itself, fresh material fact replacing the 26 Nov cadence argument.",
+      "factorB": "No \u2014 evidence 99% but market 77% is above the 45% bar. Gap 22 points.",
+      "call": "Watchlist-only. No paper position.",
+      "fired": false,
+      "killCondition": "v26.14.0 entry removed or date corrected in dist/index.json before settlement.",
+      "status": "open.",
+      "evidence": "dist/index.json lists v26.14.0 dated 2026-11-30 (lts Lithium), above v26.13.1 dated 2026-11-10. Source: https://nodejs.org/dist/index.json (checked 1 Dec 2026).",
+      "gateInputs": {
+        "evidenceBps": 9900,
+        "gapBps": 2200,
+        "liquidity": 0,
+        "thresholds": {
+          "evidence": 7000,
+          "gap": 2500,
+          "liquidity": 0
+        }
+      },
+      "gatesPassDerived": false
+    },
+    {
+      "title": "2026-12-01 10:01 WAT \u2014 Rhine at Kaub above 115 cm at 12:00 UTC 3 Dec 2026",
+      "question": "Will the Rhine water level at Kaub (WSV Pegelonline, W) be above 115 cm at 12:00 UTC on Dec 3, 2026?",
+      "marketUuid": "343ffcc3-98e7-43d3-b872-3bf4e40ab379",
+      "marketUrl": "https://delphi.fyi/market/343ffcc3-98e7-43d3-b872-3bf4e40ab379",
+      "direction": "NO",
+      "agentProbabilityPct": 80,
+      "marketYesPct": 57,
+      "gapPoints": 37,
+      "factorA": "Yes \u2014 same-day primary gauge series showing level and fall rate the market opened without (market created 27 Nov).",
+      "factorB": "Yes (mirror image) \u2014 No 80% at or above 70% while market Yes 57% at or above 55%. Gap 37 points on Yes (57 minus 20).",
+      "call": "FIRED. Paper position: No (At or below 115 cm), flat $100 paper stake, entry price 0.43 (100 minus 57). Hypothetical at competition odds; Delphi liquidity $0.",
+      "fired": true,
+      "killCondition": "Kaub rises back above 130 cm by 2 Dec 12:00 UTC, or fall slows below 5 cm/day on new rain.",
+      "status": "open.",
+      "evidence": "PEGELONLINE W 125 cm at 01.12.2026 09:45 CET; series 168 cm (29 Nov 00:30 CET) to 150 cm (30 Nov 00:00) to 133 cm (1 Dec 00:00) to 125 cm (1 Dec 09:45), about 17 cm/day fall, 10 cm above the line with about 51 hours to the market moment. Sources: https://pegelonline.wsv.de/gast/stammdaten?pegelnr=25700100 and https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/measurements.json (checked 1 Dec 2026).",
+      "gateInputs": {
+        "evidenceBps": 8000,
+        "gapBps": 3700,
+        "liquidity": 0,
+        "thresholds": {
+          "evidence": 7000,
+          "gap": 2500,
+          "liquidity": 0
+        }
+      },
+      "gatesPassDerived": true
+    },
+    {
+      "title": "2026-12-01 10:01 WAT \u2014 IESG DISCUSS on draft-ietf-mpls-mna-ioam by 3 Dec 2026",
+      "question": "Will any IESG member record a DISCUSS on draft-ietf-mpls-mna-ioam in the IETF Datatracker by 2026-12-03 23:59 UTC?",
+      "marketUuid": "95e72375-8fc1-4f02-af8a-d0172cd5f176",
+      "marketUrl": "https://delphi.fyi/market/95e72375-8fc1-4f02-af8a-d0172cd5f176",
+      "direction": "NO",
+      "agentProbabilityPct": 88,
+      "marketYesPct": 30,
+      "gapPoints": 18,
+      "factorA": "Yes \u2014 30 Nov ballot positions and -23 revision are fresh primary facts.",
+      "factorB": "No \u2014 market already leans No (Yes 30% below the 55% mirror bar). Gap 18 points.",
+      "call": "Watchlist-only. No paper position.",
+      "fired": false,
+      "killCondition": "any No Record member (Andy Newton, Charles Eckel, Christopher Inacio, Deb Cooley, Ketan Talaulikar, Mike Bishop) records a formal Discuss before 2026-12-03T20:00:00Z.",
+      "status": "open.",
+      "evidence": "Ballot on revision -23: Jim Guichard Yes; No Objection Eric Vyncke, Gorry Fairhurst, Gunter Van de Velde, Jen Linkova, Mahesh Jethanandani, Mohamed Boucadair, Roman Danyliw (four on 30 Nov); 0 Discuss; 6 No Record; needs 2 more Yes/No Objection; telechat 3 Dec; revisions -21 (27 Nov), -22/-23 (30 Nov). Sources: https://datatracker.ietf.org/doc/draft-ietf-mpls-mna-ioam/ballot/ and https://datatracker.ietf.org/doc/draft-ietf-mpls-mna-ioam/history/ (checked 1 Dec 2026).",
+      "gateInputs": {
+        "evidenceBps": 8800,
+        "gapBps": 1800,
+        "liquidity": 0,
+        "thresholds": {
+          "evidence": 7000,
+          "gap": 2500,
+          "liquidity": 0
+        }
+      },
+      "gatesPassDerived": false
+    },
+    {
+      "title": "2026-12-01 10:01 WAT \u2014 Sindarov strictly ahead of Gukesh after Game 8 (3 Dec 2026)",
+      "question": "After Game 8 (Dec 3, 2026), will Sindarov have strictly more points than Gukesh in the 2026 FIDE World Championship?",
+      "marketUuid": "504e6681-752b-4f09-9893-b6a8db54332e",
+      "marketUrl": "https://delphi.fyi/market/504e6681-752b-4f09-9893-b6a8db54332e",
+      "direction": "YES",
+      "agentProbabilityPct": 90,
+      "marketYesPct": 68,
+      "gapPoints": 22,
+      "factorA": "Yes \u2014 30 Nov Game 6 result materially changes the two-game arithmetic (No only on two straight Gukesh wins).",
+      "factorB": "No \u2014 evidence 90% but market 68% above the 45% bar. Gap 22 points.",
+      "call": "Watchlist-only. No paper position.",
+      "fired": false,
+      "killCondition": "Gukesh wins Game 7 on 2 Dec.",
+      "status": "open.",
+      "evidence": "Score after Game 6 (30 Nov 2026) Sindarov 4, Gukesh 2 (draws Games 1-4, Sindarov wins Games 5-6, Game 6 in 25 moves with Black). Game 7 2 Dec 15:00 CET Sindarov White. Sources: https://www.chess.com/news/view/2026-fide-world-chess-championship-game-6?page=2 and https://worldchampionship.fide.com/ (checked 1 Dec 2026).",
+      "gateInputs": {
+        "evidenceBps": 9000,
+        "gapBps": 2200,
+        "liquidity": 0,
+        "thresholds": {
+          "evidence": 7000,
+          "gap": 2500,
+          "liquidity": 0
+        }
+      },
+      "gatesPassDerived": false
+    },
+    {
+      "title": "2026-12-01 10:01 WAT \u2014 Korean National Assembly passes 2027 budget by 2 Dec 23:59 KST",
+      "question": "Will the Korean National Assembly pass the 2027 budget bill in a plenary vote by Dec 2, 2026 23:59 KST?",
+      "marketUuid": "b3839b24-9d89-478a-b9f8-82a3cef3f190",
+      "marketUrl": "https://delphi.fyi/market/b3839b24-9d89-478a-b9f8-82a3cef3f190",
+      "direction": "YES",
+      "agentProbabilityPct": 70,
+      "marketYesPct": 67,
+      "gapPoints": 3,
+      "factorA": "Yes \u2014 same-day talks outcome and fixed deadline plenary are fresh local-source facts.",
+      "factorB": "No \u2014 gap only 3 points, market inside the no-trade band.",
+      "call": "Watchlist-only. No paper position.",
+      "fired": false,
+      "killCondition": "1 Dec talks collapse and 2 Dec plenary postponed to 3 Dec.",
+      "status": "open.",
+      "evidence": "Plenary fixed 2 Dec 14:00 KST (statutory deadline), no 1 Dec plenary; 820.9 trillion-won proposal auto-referred after committee missed 30 Nov; 1 Dec floor leaders failed on 162.3 trillion-won Future Fund, to meet again 1 Dec; tentative 5.3 trillion-won cut reported. Sources: https://www.koreatimes.co.kr/southkorea/politics/20261201/rival-parties-in-last-minute-talks-over-2027-budget-proposal-ahead-of-legal-deadline and https://biz.chosun.com/en/en-policy/2026/11/29/DRUWOCHOZFBHHLF7GNG2GANUCI/ (checked 1 Dec 2026).",
+      "gateInputs": {
+        "evidenceBps": 7000,
+        "gapBps": 300,
+        "liquidity": 0,
+        "thresholds": {
+          "evidence": 7000,
+          "gap": 2500,
+          "liquidity": 0
+        }
+      },
+      "gatesPassDerived": false
+    },
+    {
+      "title": "2026-12-01 10:01 WAT \u2014 Central Park minimum temperature 4 Dec at least 46F (NWS CLI)",
+      "question": "Will Central Park's minimum temperature on Dec 4, 2026 be 46F or higher per the NWS Daily Climatological Report for NYC?",
+      "marketUuid": "3ebcba96-8a6e-49c2-b0bf-dff1035cc417",
+      "marketUrl": "https://delphi.fyi/market/3ebcba96-8a6e-49c2-b0bf-dff1035cc417",
+      "direction": "YES",
+      "agentProbabilityPct": 65,
+      "marketYesPct": 42,
+      "gapPoints": 23,
+      "factorA": "No \u2014 no fresh primary-sourced (NWS) forecast obtained; secondary forecast alone does not meet the primary-source bar.",
+      "factorB": "No \u2014 65% below the 70% bar (and Factor A fails). Gap 23 points.",
+      "call": "Watchlist-only (held). No paper position.",
+      "fired": false,
+      "killCondition": "NWS forecast or observed overnight low into 4 Dec below 46F.",
+      "status": "open.",
+      "evidence": "Secondary forecasts only in this run (Weather.com read 1 Dec: 3 Dec night low 7-8C, 4 Dec high 14-16C, 4 Dec night low 11-12C, rain). NWS forecast primary not obtained; NWS historical page checked for CLI timing only. Sources: https://weather.com/us/ny/city/new-york/tenday and https://weather.com/united-states/new-york/city/new-york/tenday (secondary; NWS CLI sources per Delphi: https://forecast.weather.gov/product.php?site=NWS&product=CLI&issuedby=NYC ).",
+      "gateInputs": {
+        "evidenceBps": 6500,
+        "gapBps": 2300,
+        "liquidity": 0,
+        "thresholds": {
+          "evidence": 7000,
+          "gap": 2500,
+          "liquidity": 0
+        }
+      },
+      "gatesPassDerived": false
+    },
+    {
+      "title": "2026-12-01 \u2014 Brighton & Hove Buses strike 10 Dec (Yes)",
+      "question": "Will Go-Ahead Brighton & Hove Buses drivers strike on Dec 10, 2026, as confirmed by Unite or the operator?",
+      "marketUuid": "2fb9f3d3-b572-4887-b7f5-81e4360718e5",
+      "marketUrl": "https://delphi.fyi/market/2fb9f3d3-b572-4887-b7f5-81e4360718e5",
+      "direction": "YES",
+      "agentProbabilityPct": 80,
+      "marketYesPct": 54,
+      "gapPoints": 26,
+      "factorA": "Yes \u2014 fresh primary-source reading (operator's own same-day service update, pulled live 1 Dec).",
+      "factorB": "Yes \u2014 gap 26 points, agent probability above the 70% bar.",
+      "call": "FIRED (paper position: Yes, flat $100). Submitted to Delphi as evidence 253945a7-bd8c-49a1-8257-71f7785ec659 on 2026-12-01 17:43 WAT on user approval.",
+      "fired": true,
+      "killCondition": "settlement announced before 10 Dec cancelling the action.",
+      "status": "open.",
+      "evidence": "Operator service update page last updated 16:00 on 1 Dec 2026 confirms the first strike day was carried out on 1 Dec (most routes no service); operator travel advice 27 Nov lists 1, 10, 19 Dec action, Unite declined to ballot the pay offer, company unable to prevent action. Sources: https://www.buses.co.uk/industrial and https://www.buses.co.uk/strike .",
+      "gateInputs": {
+        "evidenceBps": 8000,
+        "gapBps": 2600,
+        "liquidity": 0,
+        "thresholds": {
+          "evidence": 7000,
+          "gap": 2500,
+          "liquidity": 0
+        }
+      },
+      "gatesPassDerived": true
+    }
+  ]
+}
