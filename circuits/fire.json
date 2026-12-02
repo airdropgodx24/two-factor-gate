@@ -1,0 +1,32 @@
+{
+  "name": "fire",
+  "kind": "and3",
+  "bits": 1,
+  "operands": "pin 0 = evidence verdict, pin 1 = gap verdict, pin 2 = liquidity verdict; output 1 iff all three are 1",
+  "generatedBy": "python3 gen_ge_2in.py (circuit fire)",
+  "nIn": 3,
+  "nOut": 1,
+  "gates": 4,
+  "netlist": "0x00000002000003000000050000050000000600000400000007000007",
+  "vectorsCheckedOffChain": 8,
+  "inputs": [
+    "0x00",
+    "0x01",
+    "0x02",
+    "0x03",
+    "0x04",
+    "0x05",
+    "0x06",
+    "0x07"
+  ],
+  "outputs": [
+    "0x00",
+    "0x00",
+    "0x00",
+    "0x00",
+    "0x00",
+    "0x00",
+    "0x00",
+    "0x01"
+  ]
+}

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TapeOut Spike — Sign 5 calls (X Layer)</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, system-ui, Segoe UI, Roboto, sans-serif; margin: 0; padding: 16px; background: #f6f7f9; color: #16181d; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  p { margin: 6px 0; line-height: 1.45; }
+  .sub { color: #555; font-size: 13px; }
+  .card { background: #fff; border: 1px solid #dfe2e8; border-radius: 12px; padding: 14px; margin: 12px 0; }
+  .card.done { border-color: #2e7d32; background: #f1f8f1; }
+  .card.locked { opacity: .55; }
+  button { display: block; width: 100%; padding: 14px; font-size: 16px; font-weight: 600; border: 0; border-radius: 10px; background: #1a56db; color: #fff; margin: 10px 0 4px; cursor: pointer; }
+  button:disabled { background: #9db8e8; cursor: not-allowed; }
+  button.secondary { background: #eef1f6; color: #16181d; border: 1px solid #c9ced8; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-all; }
+  .payload { background: #f3f5f8; border: 1px solid #e2e6ee; border-radius: 8px; padding: 10px; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+  .status { font-size: 13px; margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
+  .ok { color: #2e7d32; font-weight: 600; }
+  .err { color: #b3261e; font-weight: 600; }
+  .warn { background: #fff4e0; border: 1px solid #e6c07a; border-radius: 8px; padding: 10px; font-size: 13px; }
+  a { color: #1a56db; }
+  details { margin-top: 8px; }
+  summary { font-size: 12px; color: #555; cursor: pointer; }
+  .kv { font-size: 13px; }
+  .kv b { display: inline-block; min-width: 92px; }
+</style>
+</head>
+<body>
+<h1>TapeOut Spike — sign 5 calls</h1>
+<p class="sub">Two-Factor Gate Circuits on X Layer (chain 196). Open this page inside your wallet app's dApp browser. Every step shows its exact payload before you sign. Nothing is sent automatically — each step needs your tap here <b>and</b> your confirm in the wallet.</p>
+
+<div class="card" id="connectCard">
+  <h2>0. Connect wallet</h2>
+  <p class="sub">Expected wallet: <span class="mono">0x309d107e9117059a58fc6d597968f6c64bb656f4</span><br>
+  That wallet needs <b>0.11 BEM</b> + about <b>0.0014 OKB</b> on X Layer before step 1.</p>
+  <button id="connectBtn">Connect wallet</button>
+  <div class="kv" id="walletInfo" style="display:none">
+    <p><b>Address</b> <span class="mono" id="addrOut"></span></p>
+    <p><b>Chain</b> <span id="chainOut"></span></p>
+    <p><b>BEM</b> <span id="bemOut">…</span></p>
+    <p><b>OKB</b> <span id="okbOut">…</span></p>
+  </div>
+  <div class="warn" id="walletWarn" style="display:none"></div>
+  <button class="secondary" id="refreshBtn" disabled>Refresh balances</button>
+  <div class="status" id="connectStatus"></div>
+</div>
+
+<div class="card locked" id="step1Card">
+  <h2>Step 1 — Approve factory to pull 1.0 BEM</h2>
+  <div class="payload" id="step1Payload"></div>
+  <details><summary>Calldata (hex)</summary><p class="mono" id="step1Calldata"></p></details>
+  <button id="step1Btn" disabled>Send step 1</button>
+  <div class="status" id="step1Status"></div>
+</div>
+
+<div class="card locked" id="step2Card">
+  <h2>Step 2 — Create the processor (pulls the 0.10 BEM)</h2>
+  <div class="payload" id="step2Payload"></div>
+  <details><summary>Calldata (hex)</summary><p class="mono" id="step2Calldata"></p></details>
+  <button id="step2Btn" disabled>Send step 2</button>
+  <div class="status" id="step2Status"></div>
+</div>
+
+<div class="card locked" id="step3Card">
+  <h2>Step 3 — Approve transistors to pull 0.01 BEM</h2>
+  <div class="payload" id="step3Payload">Waiting for step 2 (needs the transistors address from your new processor).</div>
+  <details><summary>Calldata (hex)</summary><p class="mono" id="step3Calldata"></p></details>
+  <button id="step3Btn" disabled>Send step 3</button>
+  <div class="status" id="step3Status"></div>
+</div>
+
+<div class="card locked" id="step4Card">
+  <h2>Step 4 — Mint 340 NAND transistors (pulls the 0.01 BEM)</h2>
+  <div class="payload" id="step4Payload">Waiting for step 2 (needs the transistors address).</div>
+  <details><summary>Calldata (hex)</summary><p class="mono" id="step4Calldata"></p></details>
+  <button id="step4Btn" disabled>Send step 4</button>
+  <div class="status" id="step4Status"></div>
+</div>
+
+<div class="card locked" id="step5Card">
+  <h2>Step 5 — Tape out the evidence gate circuit (0.0013 OKB fee)</h2>
+  <div class="payload" id="step5Payload">Waiting for step 2 (needs the processor address).</div>
+  <details><summary>Calldata (hex)</summary><p class="mono" id="step5Calldata"></p></details>
+  <button id="step5Btn" disabled>Send step 5</button>
+  <div class="status" id="step5Status"></div>
+</div>
+
+<div class="card locked" id="verifyCard">
+  <h2>Verify — read-only eval checks (no signing)</h2>
+  <p class="sub">Calls <span class="mono">processor.eval(circuitId, input)</span> three times. Input packs value + threshold (4 bytes). Expected: (6500, 6500) → 1, (6499, 6500) → 0, (0, 0) → 1.</p>
+  <button id="verifyBtn" disabled>Run verify</button>
+  <div class="status" id="verifyStatus"></div>
+</div>
+
+<div class="card">
+  <h2>Contracts</h2>
+  <p class="kv"><b>Factory</b> <span class="mono">0x1f09DAeFA827f02CBb40967cc91b259763760761</span></p>
+  <p class="kv"><b>BEM</b> <span class="mono">0x60e62Efa9405d6873C5deaBD4E6CC91c25363952</span> (8 decimals)</p>
+  <p class="kv"><b>Processor</b> <span class="mono" id="procOut">created in step 2</span></p>
+  <p class="kv"><b>Transistors</b> <span class="mono" id="transOut">read from processor after step 2</span></p>
+  <p class="kv"><b>Circuit ID</b> <span id="circuitOut">assigned in step 5</span></p>
+  <p class="sub">This page holds no keys and makes no requests except through your wallet. Check every payload above against what your wallet shows before confirming.</p>
+</div>
+
+<script>
+"use strict";
+// ---------- constants ----------
+var FACTORY = "0x1f09DAeFA827f02CBb40967cc91b259763760761";
+var BEM = "0x60e62Efa9405d6873C5deaBD4E6CC91c25363952";
+var EXPECTED_WALLET = "0x309d107e9117059a58fc6d597968f6c64bb656f4";
+var CHAIN_ID = "0xc4"; // 196
+var EXPLORER = "https://www.oklink.com/x-layer";
+var TAPEOUT_FEE_WEI = 1300000000000000n; // 0.0013 OKB
+var NETLIST = "0x00000012000012000000020000220000002200000100000002000001000000230000240000002600002600000027000025000000130000130000000300002900000029000028000000030000280000002a00002b0000002d00002d0000002e00002c00000014000014000000040000300000003000002f0000000400002f00000031000032000000340000340000003500003300000015000015000000050000370000003700003600000005000036000000380000390000003b00003b0000003c00003a000000160000160000000600003e0000003e00003d0000000600003d0000003f00004000000042000042000000430000410000001700001700000007000045000000450000440000000700004400000046000047000000490000490000004a000048000000180000180000000800004c0000004c00004b0000000800004b0000004d00004e000000500000500000005100004f000000190000190000000900005300000053000052000000090000520000005400005500000057000057000000580000560000001a00001a0000000a00005a0000005a0000590000000a0000590000005b00005c0000005e00005e0000005f00005d0000001b00001b0000000b000061000000610000600000000b0000600000006200006300000065000065000000660000640000001c00001c0000000c000068000000680000670000000c0000670000006900006a0000006c00006c0000006d00006b0000001d00001d0000000d00006f0000006f00006e0000000d00006e0000007000007100000073000073000000740000720000001e00001e0000000e000076000000760000750000000e000075000000770000780000007a00007a0000007b0000790000001f00001f0000000f00007d0000007d00007c0000000f00007c0000007e00007f000000810000810000008200008000000020000020000000100000840000008400008300000010000083000000850000860000008800008800000089000087000000210000210000001100008b0000008b00008a0000001100008a0000008c00008d0000008f00008f0000009000008e"; // 784-byte evidence_ge_2in netlist, hex with 0x
+var STEP1_EXPECTED = "0x095ea7b30000000000000000000000001f09daefa827f02cbb40967cc91b2597637607610000000000000000000000000000000000000000000000000000000005f5e100"; // approve(factory, 100000000) = 1.0 BEM — matches the step-1 tx actually sent (0x0a21f41e…a79d)
+var KNOWN_PROCESSOR = "0x9515C120004Bd435361F9e179247656EF3c19f8E"; // cpuAt(470), created 2026-12-02
+var KNOWN_TRANSISTORS = "0xc0b51AA3E808692173524854f014b6Ad33A45744";
+var APPROVE_TX = "0x0a21f41e3f012095c48dd24b2dc6e9ec679508f3fdc121ae6f8b0a64d368a79d";
+var CREATECPU_TX = "0xe75f9943b2ea17a0a979e9f4b961c22252d9f201612020fe80a3dd9c96a1691c";
+var TAPEOUT_TX = "0x3c85d00845bc2a9f5e5ff03cd9e180aa9c378173321c495888fc3d80372c01e5";
+
+// ---------- tiny ABI encoder (hand-written, no dependencies) ----------
+function strip0x(h) { return h.indexOf("0x") === 0 ? h.slice(2) : h; }
+function u256(n) { // n: number or BigInt -> 64 hex chars
+  var b = BigInt(n);
+  var s = b.toString(16);
+  while (s.length < 64) s = "0" + s;
+  return s;
+}
+function addrWord(a) { return "000000000000000000000000" + strip0x(a).toLowerCase(); }
+function pad32(hexData) { // pad hex data (no 0x) to multiple of 32 bytes
+  var rem = hexData.length % 64;
+  if (rem === 0) return hexData;
+  return hexData + "0".repeat(64 - rem);
+}
+function utf8Hex(s) {
+  var bytes = new TextEncoder().encode(s);
+  var out = "";
+  for (var i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, "0");
+  return out;
+}
+function stringTail(s) { var h = utf8Hex(s); return u256(h.length / 2) + pad32(h); }
+function bytesTail(hexWith0x) { var h = strip0x(hexWith0x); return u256(h.length / 2) + pad32(h); }
+
+var SEL = {
+  approve: "095ea7b3", balanceOf: "70a08231", createCPU: "47f9b5fd",
+  cpuCount: "a94da8a7", cpuAt: "4bc7cbbd", transistorsContract: "36e07b61",
+  mint: "1b2ef1ca", tapeout: "7bd3ac1d", nextId: "61b8ce8c",
+  circuitInfo: "084d60f1", evalFn: "934d06ea", name: "06fdde03"
+};
+function buildApprove(spender, amount) { return "0x" + SEL.approve + addrWord(spender) + u256(amount); }
+function buildBalanceOf(a) { return "0x" + SEL.balanceOf + addrWord(a); }
+function buildCreateCPU() {
+  var name = "Two-Factor Gate", sym = "TFG";
+  var story = "Prediction-agent fire/no-fire gates as on-chain NAND circuits";
+  var t1 = stringTail(name), t2 = stringTail(sym), t3 = stringTail(story);
+  var headBytes = 5 * 32;
+  var o1 = headBytes, o2 = o1 + t1.length / 2, o3 = o2 + t2.length / 2;
+  return "0x" + SEL.createCPU + u256(o1) + u256(o2) + u256(o3) + u256(10000) + u256(0) + t1 + t2 + t3;
+}
+function buildMint(id, amount) { return "0x" + SEL.mint + u256(id) + u256(amount); }
+function buildTapeout(netlistHex, nIn, nOut) {
+  return "0x" + SEL.tapeout + u256(96) + u256(nIn) + u256(nOut) + bytesTail(netlistHex);
+}
+function buildEval(circuitId, inputHex4) { // inputHex4: 8 hex chars, no 0x
+  return "0x" + SEL.evalFn + u256(circuitId) + u256(64) + u256(4) + pad32(inputHex4);
+}
+function evalInputHex(value, threshold) { // 4 bytes little-endian of value | threshold<<16
+  var word = (value | (threshold << 16)) >>> 0;
+  var out = "";
+  for (var i = 0; i < 4; i++) out += ((word >> (8 * i)) & 255).toString(16).padStart(2, "0");
+  return out;
+}
+function buildCpuCount() { return "0x" + SEL.cpuCount; }
+function buildCpuAt(n) { return "0x" + SEL.cpuAt + u256(n); }
+function buildTransistors() { return "0x" + SEL.transistorsContract; }
+function buildNextId() { return "0x" + SEL.nextId; }
+function buildCircuitInfo(id) { return "0x" + SEL.circuitInfo + u256(id); }
+
+// ---------- decoders ----------
+function wordAt(hex, i) { var h = strip0x(hex); return h.slice(i * 64, i * 64 + 64); }
+function toBig(hexWord) { return BigInt("0x" + (hexWord || "0")); }
+function toAddr(hexWord) { return "0x" + hexWord.slice(24); }
+function fmtUnits(v, decimals) {
+  var s = v.toString();
+  while (s.length <= decimals) s = "0" + s;
+  var whole = s.slice(0, s.length - decimals), frac = s.slice(s.length - decimals).replace(/0+$/, "");
+  return frac ? whole + "." + frac : whole;
+}
+function decodeString(hex) { // ABI-encoded string return: offset, length, utf8 bytes
+  var h = strip0x(hex);
+  var len = Number(toBig(h.slice(64, 128)));
+  var dataHex = h.slice(128, 128 + len * 2);
+  var bytes = new Uint8Array(len);
+  for (var i = 0; i < len; i++) bytes[i] = parseInt(dataHex.slice(i * 2, i * 2 + 2), 16);
+  return new TextDecoder().decode(bytes);
+}
+
+// ---------- provider helpers ----------
+var account = null, processor = null, transistors = null, circuitId = null;
+var cpuCountBefore = null, nextIdBefore = null;
+
+function req(method, params) { return window.ethereum.request({ method: method, params: params }); }
+function ethCall(to, data) { return req("eth_call", [{ to: to, data: data }, "latest"]); }
+// Reads right after a receipt can hit a node that has not applied the block yet
+// (cpuAt(470) reverted panic 0x32 while the createCPU tx had already landed).
+// Retry reverting reads a few times with a short delay before giving up.
+async function ethCallRetry(to, data, tries) {
+  tries = tries || 6;
+  var lastErr = null;
+  for (var i = 0; i < tries; i++) {
+    try { return await ethCall(to, data); }
+    catch (e) { lastErr = e; if (i < tries - 1) await sleep(2000); }
+  }
+  throw lastErr;
+}
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+async function waitReceipt(hash) {
+  for (var i = 0; i < 80; i++) {
+    var rc = await req("eth_getTransactionReceipt", [hash]);
+    if (rc) return rc;
+    await sleep(3000);
+  }
+  throw new Error("Timed out waiting for receipt (tx may still land — check the explorer link).");
+}
+function txLink(hash) { return '<a href="' + EXPLORER + "/tx/" + hash + '" target="_blank" rel="noopener">' + hash.slice(0, 18) + "…</a>"; }
+function addrLink(a) { return '<a href="' + EXPLORER + "/address/" + a + '" target="_blank" rel="noopener">' + a + "</a>"; }
+function setStatus(id, html, cls) { var el = document.getElementById(id); el.innerHTML = html; el.className = "status" + (cls ? " " + cls : ""); }
+function errText(e) { return (e && e.message) ? e.message : String(e); }
+
+async function sendStep(btnId, statusId, cardId, tx, after) {
+  var btn = document.getElementById(btnId);
+  btn.disabled = true;
+  try {
+    setStatus(statusId, "Waiting for wallet confirm…");
+    var hash = await req("eth_sendTransaction", [tx]);
+    setStatus(statusId, "Sent: " + txLink(hash) + "\nWaiting for receipt…");
+    var rc = await waitReceipt(hash);
+    if (rc.status !== "0x1") throw new Error("Transaction reverted on-chain (status 0x0). Tx: " + hash);
+    setStatus(statusId, "Confirmed ✓  " + txLink(hash), "ok");
+    document.getElementById(cardId).classList.add("done");
+    if (after) await after(rc, hash);
+    refreshBalances();
+  } catch (e) {
+    setStatus(statusId, "Error: " + errText(e), "err");
+    btn.disabled = false;
+  }
+}
+
+async function refreshBalances() {
+  if (!account) return;
+  try {
+    var bemRaw = await ethCall(BEM, buildBalanceOf(account));
+    document.getElementById("bemOut").textContent = fmtUnits(toBig(wordAt(bemRaw, 0)), 8) + " BEM";
+    var okbRaw = await req("eth_getBalance", [account, "latest"]);
+    document.getElementById("okbOut").textContent = fmtUnits(BigInt(okbRaw), 18) + " OKB";
+  } catch (e) { setStatus("connectStatus", "Balance read error: " + errText(e), "err"); }
+}
+
+// ---------- static payload text ----------
+function fillStatic() {
+  var s1 = buildApprove(FACTORY, 100000000);
+  document.getElementById("step1Payload").textContent =
+    "Contract: BEM " + BEM + "\nFunction: approve(address,uint256)\nArgs: spender = factory " + FACTORY + ", amount = 100000000 (1.0 BEM)\nValue: 0 OKB\nCalldata check vs cast reference: " + (s1.toLowerCase() === STEP1_EXPECTED.toLowerCase() ? "MATCH ✓" : "MISMATCH — do not send");
+  document.getElementById("step1Calldata").textContent = s1;
+  var s2 = buildCreateCPU();
+  document.getElementById("step2Payload").textContent =
+    "Contract: Factory " + FACTORY + "\nFunction: createCPU(string,string,string,uint256,uint256)\nArgs: name = \"Two-Factor Gate\", symbol = \"TFG\", story = \"Prediction-agent fire/no-fire gates as on-chain NAND circuits\", supplyCap = 10000, mintPrice = 0\nValue: 0 OKB (factory pulls its 0.10 BEM fee from the 1.0 BEM approved in step 1)\nNote: name/symbol/story are permanent and public.";
+  document.getElementById("step2Calldata").textContent = s2;
+}
+
+// ---------- resume (steps 1–2 already done on-chain) ----------
+var resumed = false;
+var circuitDone = false;
+function showProcessor() {
+  document.getElementById("procOut").innerHTML = addrLink(processor);
+  document.getElementById("transOut").innerHTML = addrLink(transistors);
+}
+function fillSteps345() {
+  var s3 = buildApprove(transistors, 1000000);
+  document.getElementById("step3Payload").textContent =
+    "Contract: BEM " + BEM + "\nFunction: approve(address,uint256)\nArgs: spender = transistors " + transistors + ", amount = 1000000 (0.01 BEM)\nValue: 0 OKB";
+  document.getElementById("step3Calldata").textContent = s3;
+  var s4 = buildMint(0, 340);
+  document.getElementById("step4Payload").textContent =
+    "Contract: Transistors " + transistors + "\nFunction: mint(uint256,uint256)\nArgs: tokenId = 0 (NAND), amount = 340\nValue: 0 OKB (pulls the 0.01 BEM approved in step 3)";
+  document.getElementById("step4Calldata").textContent = s4;
+  var s5 = buildTapeout(NETLIST, 32, 1);
+  document.getElementById("step5Payload").textContent =
+    "Contract: Processor " + processor + "\nFunction: tapeout(bytes,uint32,uint32)\nArgs: netlist = 784-byte evidence_ge_2in (112 NAND gates), nIn = 32, nOut = 1\nValue: 0.0013 OKB (1300000000000000 wei)\nNote: tapeout is irreversible. Burns 112 of the 340 NAND minted in step 4.";
+  document.getElementById("step5Calldata").textContent = s5;
+  document.getElementById("step3Card").classList.remove("locked");
+  document.getElementById("step3Btn").disabled = false;
+}
+async function detectResume() {
+  try {
+    var cntRaw = await ethCallRetry(FACTORY, buildCpuCount());
+    var cnt = toBig(wordAt(cntRaw, 0));
+    if (cnt < 471n) return false;
+    var cpuRaw = await ethCallRetry(FACTORY, buildCpuAt(470));
+    var proc = toAddr(wordAt(cpuRaw, 0));
+    if (proc.toLowerCase() !== KNOWN_PROCESSOR.toLowerCase()) return false;
+    processor = proc;
+    var nameNote = "";
+    try {
+      var nameRaw = await ethCallRetry(processor, "0x" + SEL.name);
+      var nm = decodeString(nameRaw);
+      nameNote = "Processor name on-chain: \"" + nm + "\"" + (nm === "Two-Factor Gate" ? " ✓" : " (unexpected — check before continuing!)");
+    } catch (e) { nameNote = "Processor name read failed; verified by address match instead."; }
+    var trRaw = await ethCallRetry(processor, buildTransistors());
+    transistors = toAddr(wordAt(trRaw, 0));
+    resumed = true;
+    document.getElementById("step1Card").classList.add("done");
+    document.getElementById("step1Card").classList.remove("locked");
+    document.getElementById("step1Btn").disabled = true;
+    setStatus("step1Status", "Already done ✓  " + txLink(APPROVE_TX) + "\nApproved 1.0 BEM (100000000 units); the factory pulled its 0.10 BEM fee in step 2. Standing allowance to factory: 0.90 BEM.", "ok");
+    document.getElementById("step2Card").classList.add("done");
+    document.getElementById("step2Card").classList.remove("locked");
+    var b2 = document.getElementById("step2Btn");
+    b2.disabled = true;
+    b2.textContent = "Step 2 already done — do not re-send";
+    showProcessor();
+    setStatus("step2Status", "Processor already created — do not re-send.\nConfirmed ✓  " + txLink(CREATECPU_TX) + "\nProcessor: " + processor + "\nTransistors: " + transistors + "\n" + nameNote, "ok");
+    fillSteps345();
+    await detectCircuit();
+    return true;
+  } catch (e) { return false; }
+}
+// If a circuit already exists (nextId() >= 1; nextId returns the last assigned
+// id), step 5 is done: set circuitId, lock the step-5 send so the user cannot
+// tape out a duplicate, and unlock Verify. Steps 3–4 are marked done too —
+// a circuit can only exist if the approve + mint already happened, and their
+// after-callbacks would otherwise re-enable the step-5 button.
+async function detectCircuit() {
+  try {
+    var nRaw = await ethCallRetry(processor, buildNextId());
+    var nid = toBig(wordAt(nRaw, 0));
+    if (nid < 1n) return false;
+    circuitId = nid;
+    circuitDone = true;
+    document.getElementById("circuitOut").textContent = circuitId.toString();
+    document.getElementById("step3Card").classList.add("done");
+    document.getElementById("step3Btn").disabled = true;
+    setStatus("step3Status", "Already done ✓ (a circuit exists, so the mint approval went through).", "ok");
+    document.getElementById("step4Card").classList.add("done");
+    document.getElementById("step4Card").classList.remove("locked");
+    document.getElementById("step4Btn").disabled = true;
+    setStatus("step4Status", "Already done ✓ (340 NAND minted; 112 burned by the tapeout, 228 remain).", "ok");
+    document.getElementById("step5Card").classList.add("done");
+    document.getElementById("step5Card").classList.remove("locked");
+    var b5 = document.getElementById("step5Btn");
+    b5.disabled = true;
+    b5.textContent = "Step 5 already done — do not re-send";
+    setStatus("step5Status", "Circuit 1 already taped out — do not re-send.\nConfirmed ✓  " + txLink(TAPEOUT_TX) + "\nCircuit ID: " + circuitId.toString(), "ok");
+    document.getElementById("verifyCard").classList.remove("locked");
+    document.getElementById("verifyBtn").disabled = false;
+    return true;
+  } catch (e) { return false; }
+}
+
+// ---------- connect ----------
+document.getElementById("connectBtn").addEventListener("click", async function () {
+  try {
+    if (!window.ethereum) { setStatus("connectStatus", "No wallet found. Open this page inside your wallet app's dApp browser.", "err"); return; }
+    var accounts = await req("eth_requestAccounts", []);
+    account = accounts[0];
+    var chainId = await req("eth_chainId", []);
+    if (chainId !== CHAIN_ID) {
+      setStatus("connectStatus", "Wrong chain (" + chainId + "). Asking wallet to switch to X Layer (196)…");
+      try { await req("wallet_switchEthereumChain", [{ chainId: CHAIN_ID }]); }
+      catch (e) {
+        if (e && e.code === 4902) {
+          await req("wallet_addEthereumChain", [{ chainId: CHAIN_ID, chainName: "X Layer", nativeCurrency: { name: "OKB", symbol: "OKB", decimals: 18 }, rpcUrls: ["https://rpc.xlayer.tech"], blockExplorerUrls: [EXPLORER] }]);
+        } else { throw e; }
+      }
+      chainId = await req("eth_chainId", []);
+    }
+    document.getElementById("walletInfo").style.display = "block";
+    document.getElementById("addrOut").textContent = account;
+    document.getElementById("chainOut").textContent = chainId === CHAIN_ID ? "X Layer (196) ✓" : chainId + " — NOT X Layer";
+    if (account.toLowerCase() !== EXPECTED_WALLET.toLowerCase()) {
+      var w = document.getElementById("walletWarn");
+      w.style.display = "block";
+      w.textContent = "Warning: connected wallet is not the expected " + EXPECTED_WALLET + ". The processor will belong to whichever wallet signs step 2. Switch accounts in your wallet if this is wrong.";
+    }
+    document.getElementById("refreshBtn").disabled = false;
+    await refreshBalances();
+    if (chainId === CHAIN_ID) {
+      setStatus("connectStatus", "Connected. Checking whether the processor already exists…");
+      var didResume = await detectResume();
+      if (didResume) {
+        if (circuitDone) {
+          setStatus("connectStatus", "Connected. All 5 steps are done on-chain (circuit " + circuitId.toString() + " live) — just run Verify below.", "ok");
+        } else {
+          setStatus("connectStatus", "Connected. Processor already created (steps 1–2 done) — continue at step 3. Still needed: 0.01 BEM + ~0.0014 OKB.", "ok");
+        }
+      } else {
+        document.getElementById("step1Card").classList.remove("locked");
+        document.getElementById("step1Btn").disabled = false;
+        setStatus("connectStatus", "Connected. Check the balances above cover 0.11 BEM + ~0.0014 OKB, then run step 1.", "ok");
+      }
+    } else {
+      setStatus("connectStatus", "Still not on X Layer. Switch network in your wallet, then reconnect.", "err");
+    }
+  } catch (e) { setStatus("connectStatus", "Connect error: " + errText(e), "err"); }
+});
+document.getElementById("refreshBtn").addEventListener("click", refreshBalances);
+
+// ---------- steps ----------
+document.getElementById("step1Btn").addEventListener("click", function () {
+  var data = buildApprove(FACTORY, 100000000);
+  if (data.toLowerCase() !== STEP1_EXPECTED.toLowerCase()) { setStatus("step1Status", "Calldata mismatch vs reference — blocked.", "err"); return; }
+  sendStep("step1Btn", "step1Status", "step1Card",
+    { from: account, to: BEM, value: "0x0", data: data },
+    async function () {
+      if (resumed) return; // step 2 already done on-chain; never re-enable its send
+      document.getElementById("step2Card").classList.remove("locked");
+      document.getElementById("step2Btn").disabled = false;
+    });
+});
+
+document.getElementById("step2Btn").addEventListener("click", async function () {
+  try {
+    var cntRaw = await ethCall(FACTORY, buildCpuCount());
+    cpuCountBefore = toBig(wordAt(cntRaw, 0));
+    setStatus("step2Status", "cpuCount before = " + cpuCountBefore.toString() + " (your processor will be cpuAt(" + cpuCountBefore.toString() + ")). Waiting for wallet confirm…");
+  } catch (e) { setStatus("step2Status", "cpuCount read error: " + errText(e), "err"); return; }
+  sendStep("step2Btn", "step2Status", "step2Card",
+    { from: account, to: FACTORY, value: "0x0", data: buildCreateCPU() },
+    async function (rc) {
+      var cpuRaw = await ethCallRetry(FACTORY, buildCpuAt(cpuCountBefore));
+      processor = toAddr(wordAt(cpuRaw, 0));
+      var trRaw = await ethCallRetry(processor, buildTransistors());
+      transistors = toAddr(wordAt(trRaw, 0));
+      showProcessor();
+      setStatus("step2Status", "Confirmed ✓\nProcessor: " + processor + "\nTransistors: " + transistors + "\nReceipt logs: " + (rc.logs ? rc.logs.length : 0), "ok");
+      fillSteps345();
+    });
+});
+
+document.getElementById("step3Btn").addEventListener("click", function () {
+  sendStep("step3Btn", "step3Status", "step3Card",
+    { from: account, to: BEM, value: "0x0", data: buildApprove(transistors, 1000000) },
+    async function () {
+      document.getElementById("step4Card").classList.remove("locked");
+      document.getElementById("step4Btn").disabled = false;
+    });
+});
+
+document.getElementById("step4Btn").addEventListener("click", function () {
+  sendStep("step4Btn", "step4Status", "step4Card",
+    { from: account, to: transistors, value: "0x0", data: buildMint(0, 340) },
+    async function () {
+      document.getElementById("step5Card").classList.remove("locked");
+      document.getElementById("step5Btn").disabled = false;
+    });
+});
+
+document.getElementById("step5Btn").addEventListener("click", async function () {
+  try {
+    var nRaw = await ethCallRetry(processor, buildNextId());
+    nextIdBefore = toBig(wordAt(nRaw, 0));
+    setStatus("step5Status", "nextId before = " + nextIdBefore.toString() + ". Waiting for wallet confirm…");
+  } catch (e) { setStatus("step5Status", "nextId read error: " + errText(e), "err"); return; }
+  sendStep("step5Btn", "step5Status", "step5Card",
+    { from: account, to: processor, value: "0x" + TAPEOUT_FEE_WEI.toString(16), data: buildTapeout(NETLIST, 32, 1) },
+    async function (rc) {
+      // nextId() returns the LAST assigned id (tapeout does id = ++nextId),
+      // so the new circuit id is nextIdAfter itself — no -1. Poll until the
+      // read catches up past nextIdBefore (a lagging node may still show the
+      // old value even though the receipt already landed).
+      var nextIdAfter = nextIdBefore;
+      for (var i = 0; i < 6; i++) {
+        var n2Raw = await ethCallRetry(processor, buildNextId());
+        nextIdAfter = toBig(wordAt(n2Raw, 0));
+        if (nextIdAfter > nextIdBefore) break;
+        await sleep(2000);
+      }
+      circuitId = nextIdAfter;
+      var infoRaw = await ethCallRetry(processor, buildCircuitInfo(circuitId));
+      var info = [toBig(wordAt(infoRaw, 0)), toBig(wordAt(infoRaw, 1)), toBig(wordAt(infoRaw, 2)), toBig(wordAt(infoRaw, 3))];
+      document.getElementById("circuitOut").textContent = circuitId.toString();
+      setStatus("step5Status", "Confirmed ✓\nCircuit ID: " + circuitId.toString() + "\ncircuitInfo: nIn=" + info[0] + ", nOut=" + info[1] + ", x=" + info[2] + ", gates=" + info[3] + " (expect 32, 1, 0, 112)\nReceipt logs: " + (rc.logs ? rc.logs.length : 0), "ok");
+      document.getElementById("verifyCard").classList.remove("locked");
+      document.getElementById("verifyBtn").disabled = false;
+    });
+});
+
+document.getElementById("verifyBtn").addEventListener("click", async function () {
+  var btn = document.getElementById("verifyBtn");
+  btn.disabled = true;
+  try {
+    var cases = [[6500, 6500, 1], [6499, 6500, 0], [0, 0, 1]];
+    var lines = [], allOk = true;
+    for (var i = 0; i < cases.length; i++) {
+      var v = cases[i][0], t = cases[i][1], want = cases[i][2];
+      var out = await ethCall(processor, buildEval(circuitId, evalInputHex(v, t)));
+      var len = Number(toBig(wordAt(out, 1)));
+      var dataHex = strip0x(out).slice(128, 128 + len * 2);
+      var got = len > 0 ? parseInt(dataHex.slice(0, 2), 16) : -1;
+      var ok = (got === want);
+      if (!ok) allOk = false;
+      lines.push("eval(value=" + v + ", threshold=" + t + ") = " + got + " (want " + want + ") " + (ok ? "✓" : "✗"));
+    }
+    lines.push(allOk ? "ALL CHECKS PASS — spike complete." : "SOME CHECKS FAILED — see above.");
+    setStatus("verifyStatus", lines.join("\n"), allOk ? "ok" : "err");
+    if (allOk) document.getElementById("verifyCard").classList.add("done");
+  } catch (e) { setStatus("verifyStatus", "Verify error: " + errText(e), "err"); }
+  btn.disabled = false;
+});
+
+fillStatic();
+</script>
+</body>
+</html>
